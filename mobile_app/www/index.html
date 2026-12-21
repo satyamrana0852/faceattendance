@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+  <link rel="manifest" href="static/manifest.json">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="apple-touch-icon" href="static/icon-192.png">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FaceAttend — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0f0f8;
+      --muted: #6b6b80;
+      --accent: #7c6cf8;
+      --accent2: #a78bfa;
+      --green: #34d399;
+      --radius: 20px;
+    }
+
+    html { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
+
+    /* subtle grid background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(124,108,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,108,248,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 520px;
+    }
+
+    /* glow orb */
+    .orb {
+      position: absolute;
+      width: 400px; height: 400px;
+      top: -120px; left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(124,108,248,0.15) 0%, transparent 70%);
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative; z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px 36px;
+      backdrop-filter: blur(16px);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(124,108,248,0.12);
+      border: 1px solid rgba(124,108,248,0.25);
+      color: var(--accent2);
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px; border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .badge::before { content: '●'; font-size: 0.5rem; color: var(--green); }
+
+    h1 {
+      font-size: 2.4rem; font-weight: 700; letter-spacing: -0.04em;
+      line-height: 1.1; color: var(--text);
+      margin-bottom: 8px;
+    }
+    h1 span { color: var(--accent2); }
+
+    .subtitle {
+      color: var(--muted); font-size: 0.95rem; line-height: 1.6;
+      margin-bottom: 36px;
+    }
+
+    .nav-grid { display: flex; flex-direction: column; gap: 12px; }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 18px 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none; color: var(--text);
+      transition: all 0.2s ease;
+      position: relative; overflow: hidden;
+    }
+    .nav-item::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, rgba(124,108,248,0.08), transparent);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .nav-item:hover { border-color: rgba(124,108,248,0.35); transform: translateY(-2px); }
+    .nav-item:hover::after { opacity: 1; }
+
+    .nav-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; flex-shrink: 0;
+    }
+    .icon-register { background: rgba(124,108,248,0.15); }
+    .icon-recognize { background: rgba(52,211,153,0.12); }
+    .icon-attendance { background: rgba(251,191,36,0.1); }
+
+    .nav-text { flex: 1; }
+    .nav-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 2px; }
+    .nav-desc { font-size: 0.8rem; color: var(--muted); }
+
+    .nav-arrow { color: var(--muted); font-size: 1rem; transition: transform 0.2s; }
+    .nav-item:hover .nav-arrow { transform: translateX(4px); color: var(--accent2); }
+
+    .footer-note {
+      text-align: center; color: var(--muted);
+      font-size: 0.78rem; margin-top: 28px;
+      letter-spacing: 0.02em;
+    }
+  </style>
+  <link rel="stylesheet" href="static/glass-theme.css">
+  <script src="static/theme.js" defer></script>
+</head>
+<body>
+  <div class="orb"></div>
+  <div class="orb-2"></div>
+  <div class="container">
+    <div class="card">
+      <button class="theme-toggle" type="button" data-theme-toggle><span class="toggle-option toggle-white">White</span><span class="toggle-option toggle-black">Black</span></button>
+      <div class="badge">System Active</div>
+      <h1>Face<span>Attend</span></h1>
+      <p class="subtitle">Intelligent face recognition attendance system. Register faces, track attendance, and export reports.</p>
+
+      <nav class="nav-grid">
+        <a class="nav-item" href="register.html">
+          <div class="nav-icon icon-register">👤</div>
+          <div class="nav-text">
+            <div class="nav-title">Register Face</div>
+            <div class="nav-desc">Capture and store face samples</div>
+          </div>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a class="nav-item" href="recognize.html">
+          <div class="nav-icon icon-recognize">🎯</div>
+          <div class="nav-text">
+            <div class="nav-title">Recognize Attendance</div>
+            <div class="nav-desc">Live camera detection and marking</div>
+          </div>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a class="nav-item" href="attendance.html">
+          <div class="nav-icon icon-attendance">📊</div>
+          <div class="nav-text">
+            <div class="nav-title">View Attendance</div>
+            <div class="nav-desc">Browse records and export CSV</div>
+          </div>
+          <span class="nav-arrow">→</span>
+        </a>
+      </nav>
+    </div>
+    <p class="footer-note">FaceAttend · Offline Mobile App</p>
+  </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('static/sw.js')
+          .then(reg => console.log('Service Worker registered!'))
+          .catch(err => console.error('Service Worker registration failed: ', err));
+      });
+    }
+
+    async function requestAppPermissions() {
+      if (window.Capacitor && window.Capacitor.Plugins) {
+        console.log('Capacitor detected, requesting permissions...');
+        const { Camera, Filesystem } = window.Capacitor.Plugins;
+        
+        try {
+          if (Camera) await Camera.requestPermissions();
+          if (Filesystem) await Filesystem.requestPermissions();
+          console.log('Permissions requested successfully');
+        } catch (e) {
+          console.warn('Permission request failed or not supported:', e);
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', requestAppPermissions);
+  </script>
+</body>
+</html>

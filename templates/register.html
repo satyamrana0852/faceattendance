@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FaceAttend — Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root {
+      --bg: #ffffff;
+      --sur: rgba(255, 255, 255, 0.45);
+      --sur2: rgba(255, 255, 255, 0.3);
+      --sur3: rgba(255, 255, 255, 0.15);
+      --bd: rgba(255, 255, 255, 0.45);
+      --bd2: rgba(255, 255, 255, 0.3);
+      --tx: #0f172a;
+      --mu: #475569;
+      --ac: #6366f1;
+      --ac2: #8b5cf6;
+      --gr: #10b981;
+      --re: #f43f5e;
+      --ye: #f59e0b;
+    }
+    :root[data-theme="dark"] {
+      --bg: radial-gradient(circle at top left, #1a103c 0%, #030303 60%, #0c1a24 100%);
+      --sur: rgba(17, 17, 24, 0.45);
+      --sur2: rgba(255, 255, 255, 0.05);
+      --sur3: rgba(255, 255, 255, 0.02);
+      --bd: rgba(255, 255, 255, 0.08);
+      --bd2: rgba(255, 255, 255, 0.05);
+      --tx: #f0f0f8;
+      --mu: #8b8ba0;
+      --ac: #6366f1;
+      --ac2: #a78bfa;
+      --gr: #34d399;
+      --re: #f87171;
+      --ye: #fbbf24;
+    }
+
+    html { background: var(--bg); color: var(--tx); font-family: 'Inter', sans-serif; min-height: 100vh; background-attachment: fixed; }
+    body { min-height: 100vh; padding: 24px; background: var(--bg); background-attachment: fixed; position: relative; overflow-x: hidden; }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(124,108,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,108,248,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* glow orbs */
+    .orb {
+      position: absolute;
+      width: 500px; height: 500px;
+      top: -150px; left: 80%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(124,108,248,0.12) 0%, rgba(167,139,250,0.05) 40%, transparent 70%);
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(40px);
+    }
+    .orb-2 {
+      position: absolute;
+      width: 350px; height: 350px;
+      bottom: -50px; left: -50px;
+      background: radial-gradient(circle, rgba(52,211,153,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(30px);
+    }
+
+    .layout { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto }
+    .topnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 10px }
+    .brand { font-size: 1.1rem; font-weight: 700; color: var(--tx); text-decoration: none }
+    .brand span { color: var(--ac2) }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap }
+    .nav-link {
+      padding: 7px 14px; border-radius: 999px; font-size: .82rem; font-weight: 500; text-decoration: none; color: var(--mu); border: 1px solid transparent; transition: all .2s;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .nav-link:hover { color: var(--tx); border-color: var(--bd2); background: var(--sur2) }
+    .nav-link.active { color: var(--tx); background: var(--sur2); border-color: var(--bd2) }
+    .theme-toggle {
+      padding: 7px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600; font-family: inherit; background: var(--sur2); color: var(--tx); border: 1px solid var(--bd2); cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .theme-toggle:hover { border-color: var(--ac2); color: var(--ac2) }
+    h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em }
+    .page-desc { color: var(--mu); font-size: .86rem; margin-top: 4px; margin-bottom: 28px }
+
+    /* STEP INDICATOR */
+    .steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px }
+    .step { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600; color: var(--mu) }
+    .step.active { color: var(--ac2) }
+    .step.done { color: var(--gr) }
+    .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--sur2); border: 1px solid var(--bd2); display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; flex-shrink: 0; transition: all .3s }
+    .step.active .step-num { background: rgba(124,108,248,.2); border-color: var(--ac); color: var(--ac2) }
+    .step.done .step-num { background: rgba(52,211,153,.15); border-color: var(--gr); color: var(--gr) }
+    .step-div { flex: 1; height: 1px; background: var(--bd2); margin: 0 10px; max-width: 60px }
+
+    /* TWO-COL */
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+    @media(max-width:660px){.cols { grid-template-columns: 1fr } }
+    .panel {
+      background: var(--sur); border: 1px solid var(--bd); border-radius: 22px; padding: 26px;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+    .panel-title { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); margin-bottom: 18px }
+
+    /* FORM */
+    .form-group { margin-bottom: 14px }
+    label { display: block; font-size: .78rem; font-weight: 500; color: var(--mu); margin-bottom: 5px }
+    .required-star { color: var(--re) }
+    input[type="text"],select {
+      width: 100%; padding: 10px 13px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 10px; color: var(--tx); font-size: .88rem; font-family: inherit; outline: none; transition: all .2s;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    input[type="text"]:focus,select:focus {
+      border-color: var(--ac);
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+    :root[data-theme="dark"] input[type="text"], :root[data-theme="dark"] select {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #f0f0f8;
+    }
+    :root[data-theme="dark"] input[type="text"]:focus, :root[data-theme="dark"] select:focus {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--ac2);
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+    input[type="text"]::placeholder { color: var(--mu) }
+    input.valid { border-color: var(--gr) }
+    .field-hint { font-size: .7rem; color: var(--mu); margin-top: 4px }
+
+    /* BUTTONS */
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 11px; font-size: .88rem; font-weight: 600; font-family: inherit; cursor: pointer; border: none; transition: all .2s; width: 100% }
+    .btn-primary { background: var(--ac); color: #fff }
+    .btn-primary:hover { background: #9580ff; transform: translateY(-1px) }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none }
+    .btn-outline {
+      background: var(--sur2); color: var(--tx); border: 1px solid var(--bd2); margin-top: 10px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .btn-outline:hover {
+      border-color: var(--ac2); color: var(--ac2);
+      background: rgba(255, 255, 255, 0.55);
+    }
+    :root[data-theme="dark"] .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* CAMERA SECTION - locked until step 1 done */
+    .camera-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 220px; color: var(--mu); text-align: center; gap: 10px }
+    .lock-icon { font-size: 2.5rem; opacity: .3 }
+    .camera-active { display: none }
+
+    .video-wrap { position: relative; border-radius: 12px; overflow: hidden; background: var(--sur2); aspect-ratio: 4/3; border: 1px solid var(--bd) }
+    video { width: 100%; height: 100%; object-fit: cover; display: block }
+    .face-guide { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 50%; height: 65%; border: 2px dashed rgba(255,255,255,.5); border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .3s; box-shadow: 0 0 0 4000px rgba(0,0,0,.4); z-index: 2 }
+    .face-guide.active { opacity: 1 }
+    .video-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--sur2); flex-direction: column; gap: 10px; color: var(--mu); font-size: .9rem; z-index: 3 }
+    .video-overlay.hidden { display: none }
+    .cam-icon { font-size: 2.5rem; opacity: .4 }
+
+    /* PROGRESS DOTS */
+    .dots-row { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sur3); border: 1px solid var(--bd2); transition: all .3s }
+    .dot.filled { background: var(--gr); border-color: var(--gr); box-shadow: 0 0 8px rgba(52,211,153,.4) }
+
+    /* STATUS */
+    .status-bar {
+      margin-top: 14px; padding: 11px 14px; border-radius: 10px; font-size: .84rem; line-height: 1.5; background: var(--sur2); border: 1px solid var(--bd); color: var(--mu); transition: all .3s; min-height: 42px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .status-bar.success { border-color: rgba(52,211,153,.3); color: var(--gr); background: rgba(52,211,153,.06) }
+    .status-bar.error { border-color: rgba(248,113,113,.3); color: var(--re); background: rgba(248,113,113,.06) }
+
+    /* REVIEW CARD */
+    .review-card {
+      background: var(--sur2); border: 1px solid var(--bd2); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; display: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .review-card.show { display: block }
+    .review-row { display: flex; justify-content: space-between; font-size: .82rem; padding: 4px 0; border-bottom: 1px solid var(--bd) }
+    .review-row:last-child { border: none }
+    .review-key { color: var(--mu) }
+    .review-val { font-weight: 600 }
+
+    /* TIP */
+    .tip { display: flex; align-items: flex-start; gap: 8px; padding: 10px 13px; border-radius: 10px; background: rgba(124,108,248,.06); border: 1px solid rgba(124,108,248,.15); font-size: .78rem; color: var(--mu); line-height: 1.6; margin-bottom: 14px }
+  </style>
+  <link rel="stylesheet" href="/static/glass-theme.css?v=6">
+  <script src="/static/theme.js?v=6" defer></script>
+</head>
+<body>
+<div class="orb"></div>
+<div class="orb-2"></div>
+<div class="layout">
+  <nav class="topnav">
+    <a class="brand" href="/menu">Face<span>Attend</span></a>
+    <div class="nav-links">
+      <a class="nav-link active" href="/register">Register</a>
+      <a class="nav-link" href="/recognize">Recognize</a>
+      <a class="nav-link" href="/attendance">Attendance</a>
+      <a class="nav-link" href="/samples">Samples</a>
+      <button class="theme-toggle" type="button" data-theme-toggle><span class="toggle-option toggle-white">White</span><span class="toggle-option toggle-black">Black</span></button>
+    </div>
+  </nav>
+
+  <h2>Register Face</h2>
+  <p class="page-desc">Fill in student details first, then open the camera to capture face samples.</p>
+
+  <!-- Step indicator -->
+  <div class="steps">
+    <div class="step active" id="step1ind">
+      <div class="step-num" id="s1num">1</div>
+      <span>Student Details</span>
+    </div>
+    <div class="step-div"></div>
+    <div class="step" id="step2ind">
+      <div class="step-num" id="s2num">2</div>
+      <span>Capture Samples</span>
+    </div>
+    <div class="step-div"></div>
+    <div class="step" id="step3ind">
+      <div class="step-num" id="s3num">3</div>
+      <span>Complete</span>
+    </div>
+  </div>
+
+  <div class="cols">
+    <!-- LEFT: Student Details -->
+    <div class="panel">
+      <p class="panel-title">Student Details</p>
+
+      <div class="form-group">
+        <label>Full Name <span class="required-star">*</span></label>
+        <input id="name" type="text" placeholder="e.g. John Doe">
+      </div>
+
+      <div class="form-group">
+        <label>Registration Number <span class="required-star">*</span></label>
+        <input id="reg_no" type="text" placeholder="e.g. 2024CS001">
+        <div class="field-hint">Unique student registration / roll number</div>
+      </div>
+
+      <div class="form-group">
+        <label>Session <span class="required-star">*</span></label>
+        <input id="session" type="text" placeholder="e.g. 2024-25 Odd Sem">
+        <div class="field-hint">Academic session or batch</div>
+      </div>
+
+      <div class="form-group">
+        <label>Detection Mode</label>
+        <select id="detection_mode">
+          <option value="auto">Auto (Recommended)</option>
+          <option value="haar">Haar Cascade</option>
+          <option value="yolo">YOLO / YuNet (Deep Learning)</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" id="proceedBtn" style="margin-top:6px;">Proceed to Camera →</button>
+
+      <!-- Review card shown after step 1 -->
+      <div class="review-card" id="reviewCard">
+        <div class="review-row"><span class="review-key">Name</span><span class="review-val" id="rv-name">—</span></div>
+        <div class="review-row"><span class="review-key">Reg. No.</span><span class="review-val" id="rv-reg">—</span></div>
+        <div class="review-row"><span class="review-key">Session</span><span class="review-val" id="rv-ses">—</span></div>
+      </div>
+      <button class="btn btn-outline" id="editBtn" style="display:none;">← Edit Details</button>
+    </div>
+
+    <!-- RIGHT: Camera -->
+    <div class="panel">
+      <p class="panel-title">Camera Capture</p>
+
+      <!-- Locked placeholder -->
+      <div class="camera-lock" id="cameraLock">
+        <span class="lock-icon">🔒</span>
+        <span style="font-size:.88rem;">Fill in student details<br>to unlock the camera.</span>
+      </div>
+
+      <!-- Active camera (shown after step 1) -->
+      <div class="camera-active" id="cameraActive">
+        <div class="tip">💡 Click "Capture Samples" — 20 photos are taken automatically.</div>
+
+        <div class="video-wrap">
+          <video id="video" autoplay playsinline></video>
+          <div class="face-guide" id="faceGuide"></div>
+          <div class="video-overlay" id="overlay">
+            <span class="cam-icon">📷</span>
+            <span>Camera not started</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="btn btn-outline" id="startBtn" style="margin-top:0;">Start Camera</button>
+          <button class="btn btn-outline" id="switchCamBtn" style="margin-top:0; width:auto; padding:0 16px; font-size:1.1rem; display:none;" title="Switch Camera">🔄</button>
+        </div>
+        <button class="btn btn-primary" id="captureBtn" disabled style="margin-top:8px;">Capture 20 Samples</button>
+
+        <div class="dots-row" id="dotsRow"></div>
+        <div class="status-bar" id="status">Start the camera to begin capturing.</div>
+
+        <!-- Success panel (hidden until done) -->
+        <div id="successPanel" style="display:none;margin-top:16px;padding:18px 20px;border-radius:14px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.25);text-align:center;">
+          <div style="font-size:2rem;margin-bottom:8px;">✅</div>
+          <div style="font-size:1rem;font-weight:700;color:var(--gr);margin-bottom:4px;" id="successMsg"></div>
+          <div style="font-size:.78rem;color:var(--mu);margin-bottom:16px;">Registration complete. Samples saved and ready for recognition.</div>
+          <button class="btn btn-primary" id="newPersonBtn" style="max-width:240px;margin:0 auto;">Reset Registration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 20;
+  let stream = null;
+  let currentFacingMode = 'user';
+  let regData = { name:'', reg_no:'', session:'', detection_mode:'auto' };
+  let _captureCanvas = null;
+  let _captureCtx = null;
+
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  async function ensureVideoReady(videoEl){
+    // Wait for metadata (videoWidth/videoHeight) then for actual frame readiness.
+    if (videoEl.readyState < 1) {
+      await new Promise((resolve, reject) => {
+        const onLoaded = () => { cleanup(); resolve(); };
+        const onErr = (e) => { cleanup(); reject(new Error('Video metadata load failed')); };
+        const cleanup = () => {
+          videoEl.removeEventListener('loadedmetadata', onLoaded);
+          videoEl.removeEventListener('error', onErr);
+        };
+        videoEl.addEventListener('loadedmetadata', onLoaded, { once: true });
+        videoEl.addEventListener('error', onErr, { once: true });
+      });
+    }
+
+    // Ensure playback starts (some browsers need explicit play()).
+    try { await videoEl.play(); } catch(_) {}
+
+    // Wait until we have dimensions.
+    const deadline = Date.now() + 2500;
+    while ((!videoEl.videoWidth || !videoEl.videoHeight) && Date.now() < deadline) {
+      await sleep(50);
+    }
+    if (!videoEl.videoWidth || !videoEl.videoHeight) {
+      throw new Error('Camera is not providing frames yet. Please try again.');
+    }
+  }
+
+  async function waitNextFrame(videoEl){
+    // Prefer requestVideoFrameCallback when available (Chrome/Edge).
+    if (typeof videoEl.requestVideoFrameCallback === 'function') {
+      await new Promise(resolve => videoEl.requestVideoFrameCallback(() => resolve()));
+      return;
+    }
+    // Fallback: wait for a couple animation frames.
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+
+  async function captureFrameDataURL(videoEl){
+    await waitNextFrame(videoEl);
+    if (!_captureCanvas) {
+      _captureCanvas = document.createElement('canvas');
+      _captureCtx = _captureCanvas.getContext('2d', { willReadFrequently: false });
+    }
+    _captureCanvas.width = videoEl.videoWidth;
+    _captureCanvas.height = videoEl.videoHeight;
+    _captureCtx.drawImage(videoEl, 0, 0);
+    return _captureCanvas.toDataURL('image/jpeg', .85);
+  }
+
+  // Build dots
+  const dotsRow = document.getElementById('dotsRow');
+  for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='dot';d.id=`dot-${i}`;dotsRow.appendChild(d);}
+
+  function setStatus(msg,type=''){const el=document.getElementById('status');el.textContent=msg;el.className='status-bar '+type;}
+
+  function setStep(n){
+    [1,2,3].forEach(i=>{
+      const ind=document.getElementById(`step${i}ind`);
+      const num=document.getElementById(`s${i}num`);
+      ind.className='step'+(i===n?' active':i<n?' done':'');
+      if(i<n)num.textContent='✓';
+      else num.textContent=i;
+    });
+  }
+
+  // ── STEP 1: Proceed ───────────────────────────────────
+  document.getElementById('proceedBtn').addEventListener('click',()=>{
+    const name=document.getElementById('name').value.trim();
+    const reg_no=document.getElementById('reg_no').value.trim();
+    const session=document.getElementById('session').value.trim();
+    const det=document.getElementById('detection_mode').value;
+    if(!name){alert('Name is required.');return;}
+    if(!reg_no){alert('Registration Number is required.');return;}
+    if(!session){alert('Session is required.');return;}
+
+    regData={name,reg_no,session,detection_mode:det};
+
+    // Show review card
+    document.getElementById('rv-name').textContent=name;
+    document.getElementById('rv-reg').textContent=reg_no;
+    document.getElementById('rv-ses').textContent=session;
+    document.getElementById('reviewCard').classList.add('show');
+
+    // Lock form fields
+    ['name','reg_no','session','detection_mode'].forEach(id=>{
+      const el=document.getElementById(id);
+      el.disabled=true; el.classList.add('valid');
+    });
+    document.getElementById('proceedBtn').style.display='none';
+    document.getElementById('editBtn').style.display='flex';
+
+    // Unlock camera panel
+    document.getElementById('cameraLock').style.display='none';
+    document.getElementById('cameraActive').style.display='block';
+
+    setStep(2);
+  });
+
+  document.getElementById('editBtn').addEventListener('click',()=>{
+    ['name','reg_no','session','detection_mode'].forEach(id=>{
+      const el=document.getElementById(id);
+      el.disabled=false; el.classList.remove('valid');
+    });
+    document.getElementById('reviewCard').classList.remove('show');
+    document.getElementById('proceedBtn').style.display='flex';
+    document.getElementById('editBtn').style.display='none';
+    document.getElementById('cameraLock').style.display='flex';
+    document.getElementById('cameraActive').style.display='none';
+
+    // Stop camera if running
+    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+    document.getElementById('startBtn').textContent='Start Camera';
+    document.getElementById('startBtn').disabled=false;
+    document.getElementById('switchCamBtn').style.display='none';
+    document.getElementById('captureBtn').disabled=true;
+    document.getElementById('overlay').classList.remove('hidden');
+    document.getElementById('faceGuide').classList.remove('active');
+    setStatus('Start the camera to begin capturing.');
+    for(let i=0;i<TOTAL;i++) document.getElementById(`dot-${i}`).className='dot';
+    setStep(1);
+  });
+
+  // ── STEP 2: Camera ────────────────────────────────────
+  document.getElementById('startBtn').addEventListener('click',async()=>{
+    try{
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+      stream=await navigator.mediaDevices.getUserMedia({video:{ facingMode: currentFacingMode }});
+      const videoEl = document.getElementById('video');
+      videoEl.srcObject=stream;
+      await ensureVideoReady(videoEl);
+      document.getElementById('overlay').classList.add('hidden');
+      document.getElementById('faceGuide').classList.add('active');
+      document.getElementById('captureBtn').disabled=false;
+      document.getElementById('startBtn').textContent='Camera On';
+      document.getElementById('startBtn').disabled=true;
+      document.getElementById('switchCamBtn').style.display='block';
+      setStatus('Camera started. Click Capture Samples to begin.');
+    }catch(e){setStatus('Camera error: '+e.message,'error');}
+  });
+
+  document.getElementById('switchCamBtn').addEventListener('click', () => {
+    currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+    document.getElementById('startBtn').disabled=false;
+    document.getElementById('startBtn').click();
+  });
+
+  document.getElementById('captureBtn').addEventListener('click',async()=>{
+    const video=document.getElementById('video');
+    if(!stream){setStatus('Start the camera first.','error');return;}
+    document.getElementById('captureBtn').disabled=true;
+    let ok=0;
+
+    for(let i=0;i<TOTAL;i++){
+      let imageData = null;
+      try{
+        await ensureVideoReady(video);
+        imageData = await captureFrameDataURL(video);
+      }catch(e){
+        setStatus('Capture error: ' + e.message, 'error');
+        break;
+      }
+      setStatus(`Saving sample ${i+1} of ${TOTAL}…`);
+      try{
+        const res=await fetch('/api/register',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            name:regData.name,
+            reg_no:regData.reg_no,
+            session:regData.session,
+            image:imageData,
+            detection_mode:regData.detection_mode,
+            check_duplicate: false
+          })
+        });
+        const d=await res.json();
+        if(res.ok){
+          document.getElementById(`dot-${i}`).classList.add('filled');
+          ok++;
+        }else{
+          setStatus(d.error||'Registration failed.','error');
+          break;
+        }
+      }catch(e){setStatus('Upload failed: '+e.message,'error');break;}
+      await new Promise(r=>setTimeout(r,280));
+    }
+
+    if(ok===TOTAL){
+      // Stop camera immediately
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+
+      // Disable all camera controls so nothing else can be captured
+      document.getElementById('startBtn').disabled=true;
+      document.getElementById('switchCamBtn').disabled=true;
+      document.getElementById('captureBtn').disabled=true;
+      document.getElementById('faceGuide').classList.remove('active');
+
+      // Hide status bar, show success panel
+      document.getElementById('status').style.display='none';
+      document.getElementById('successMsg').textContent=
+        `${regData.name} (${regData.reg_no}) — ${TOTAL} samples saved!`;
+      document.getElementById('successPanel').style.display='block';
+      setStep(3);
+    } else {
+      document.getElementById('captureBtn').disabled=false;
+    }
+  });
+
+  // ── Reset for next person ─────────────────────────────
+  document.getElementById('newPersonBtn').addEventListener('click',()=>{
+    // Re-enable and clear form
+    ['name','reg_no','session'].forEach(id=>{
+      const el=document.getElementById(id);
+      el.value=''; el.disabled=false; el.classList.remove('valid');
+    });
+    document.getElementById('detection_mode').disabled=false;
+    document.getElementById('detection_mode').classList.remove('valid');
+
+    // Reset step 1 buttons
+    document.getElementById('proceedBtn').style.display='flex';
+    document.getElementById('editBtn').style.display='none';
+    document.getElementById('reviewCard').classList.remove('show');
+
+    // Lock camera back
+    document.getElementById('cameraLock').style.display='flex';
+    document.getElementById('cameraActive').style.display='none';
+
+    // Reset camera UI
+    document.getElementById('startBtn').textContent='Start Camera';
+    document.getElementById('startBtn').disabled=false;
+    document.getElementById('switchCamBtn').disabled=false;
+    document.getElementById('switchCamBtn').style.display='none';
+    document.getElementById('captureBtn').disabled=true;
+    document.getElementById('overlay').classList.remove('hidden');
+    document.getElementById('faceGuide').classList.remove('active');
+    document.getElementById('successPanel').style.display='none';
+    document.getElementById('status').style.display='block';
+    setStatus('Start the camera to begin capturing.');
+
+    // Reset dots
+    for(let i=0;i<TOTAL;i++) document.getElementById(`dot-${i}`).className='dot';
+
+    // Reset step indicator
+    setStep(1);
+    regData={name:'',reg_no:'',session:'',detection_mode:'auto'};
+  });
+</script>
+</body>
+</html>

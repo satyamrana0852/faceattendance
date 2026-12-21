@@ -1,0 +1,12 @@
+# === Computer Vision & Machine Learning ===
+opencv-contrib-python
+numpy
+scikit-learn
+
+# === Backend (Web Server & Data Processing) ===
+Flask
+pandas
+
+# === Frontend ===
+# Note: The frontend is built with vanilla HTML/CSS/JS and Plotly.js (CDN).
+# No Python packages are required for the frontend.

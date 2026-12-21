@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+  <link rel="manifest" href="static/manifest.json">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="apple-touch-icon" href="static/icon-192.png">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FaceAttend — Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/db.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --text: #f0f0f8;
+      --muted: #6b6b80;
+      --accent: #7c6cf8;
+      --accent2: #a78bfa;
+      --green: #34d399;
+    }
+
+    html { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+    body { min-height: 100vh; padding: 24px; background: var(--bg); }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(124,108,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,108,248,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .layout { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+    .topnav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px; padding: 0 4px;
+    }
+    .brand { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent2); }
+    .nav-links { display: flex; gap: 6px; }
+    .nav-link {
+      padding: 7px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 500;
+      text-decoration: none; color: var(--muted); border: 1px solid transparent; transition: all 0.2s;
+    }
+    .nav-link:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+    .nav-link.active { color: var(--text); background: var(--surface2); border-color: var(--border2); }
+
+    .header-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 28px; gap: 16px; flex-wrap: wrap;
+    }
+    h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; }
+    .page-desc { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    .export-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 12px; font-size: 0.85rem;
+      font-weight: 600; background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border2); text-decoration: none;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .export-btn:hover { border-color: var(--accent2); color: var(--accent2); transform: translateY(-1px); }
+
+    /* Stats row */
+    .stats { display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1; min-width: 120px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px;
+    }
+    .stat-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.04em; color: var(--text); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface2); }
+    th {
+      padding: 14px 20px; text-align: left;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    td { padding: 14px 20px; font-size: 0.88rem; border-top: 1px solid var(--border); }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: var(--surface2); }
+
+    .avatar {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(124,108,248,0.15); color: var(--accent2);
+      font-size: 0.75rem; font-weight: 700; margin-right: 10px;
+      text-transform: uppercase; flex-shrink: 0;
+      border: 1px solid rgba(124,108,248,0.2);
+    }
+    .name-cell { display: flex; align-items: center; }
+
+    .time-chip {
+      display: inline-flex; align-items: center;
+      background: var(--surface2); border: 1px solid var(--border2);
+      color: var(--muted); font-size: 0.8rem;
+      padding: 3px 10px; border-radius: 999px;
+    }
+
+    .empty-state {
+      text-align: center; padding: 60px 24px;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+  </style>
+  <link rel="stylesheet" href="static/glass-theme.css">
+  <script src="static/theme.js" defer></script>
+</head>
+<body>
+  <div class="orb"></div>
+  <div class="orb-2"></div>
+  <div class="layout">
+    <nav class="topnav">
+      <a class="brand" href="index.html">Face<span>Attend</span></a>
+      <div class="nav-links">
+        <a class="nav-link" href="register.html">Register</a>
+        <a class="nav-link" href="recognize.html">Recognize</a>
+        <a class="nav-link active" href="attendance.html">Attendance</a>
+        <a class="nav-link" href="samples.html">Samples</a>
+        <button class="theme-toggle" type="button" data-theme-toggle><span class="toggle-option toggle-white">White</span><span class="toggle-option toggle-black">Black</span></button>
+      </div>
+    </nav>
+
+    <div class="header-row">
+      <div>
+        <h2>Attendance Records</h2>
+        <p class="page-desc">All recognition events and attendance marks.</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="export-btn" style="border-color:var(--re); color:var(--re);" onclick="clearAll()">🗑 Clear All</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats-row" style="display:none;">
+      <div class="stat-card">
+        <div class="stat-label">Total Records</div>
+        <div class="stat-value" id="stats-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">People Present</div>
+        <div class="stat-value" id="stats-people">0</div>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Person</th>
+            <th>Reg No</th>
+            <th>Session</th>
+            <th>Date</th>
+            <th>Entry</th>
+            <th>Exit</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-body">
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      function formatDuration(entryStr, exitStr) {
+        if (!entryStr || !exitStr || entryStr === exitStr) {
+          return 'Just Checked In';
+        }
+        try {
+          const entry = new Date(entryStr.replace(' ', 'T'));
+          const exit = new Date(exitStr.replace(' ', 'T'));
+          const diffMs = exit - entry;
+          if (isNaN(diffMs) || diffMs <= 0) {
+            return 'Just Checked In';
+          }
+          const diffSecs = Math.floor(diffMs / 1000);
+          if (diffSecs < 60) return `${diffSecs}s`;
+          const diffMins = Math.floor(diffSecs / 60);
+          if (diffMins < 60) return `${diffMins}m ${diffSecs % 60}s`;
+          const diffHrs = Math.floor(diffMins / 60);
+          return `${diffHrs}h ${diffMins % 60}m`;
+        } catch (e) {
+          return 'Just Checked In';
+        }
+      }
+
+      async function loadAttendance() {
+        try {
+          const records = await getAllAttendance();
+          const tbody = document.getElementById('attendance-body');
+          const statsRow = document.getElementById('stats-row');
+          const tableWrap = document.getElementById('table-wrap');
+
+          if (!records || records.length === 0) {
+            statsRow.style.display = 'none';
+            tableWrap.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                No attendance records yet.<br>Go to <a href="recognize.html" style="color:var(--accent2);text-decoration:none;">Recognize</a> to start marking attendance.
+              </div>
+            `;
+            return;
+          }
+
+          statsRow.style.display = 'flex';
+          document.getElementById('stats-total').textContent = records.length;
+          document.getElementById('stats-people').textContent = new Set(records.map(r => r.name)).size;
+
+          tbody.innerHTML = records.slice().reverse().map(r => {
+            const entry = r.entry_time || r.timestamp || '—';
+            const exit = r.exit_time || r.timestamp || '—';
+            const date = r.date || (r.timestamp ? r.timestamp.split(',')[0].split(' ')[0] : '—');
+            const regSuffix = r.reg_no ? (r.reg_no.length >= 4 ? r.reg_no.slice(-4) : r.reg_no) : '—';
+            const session = r.session || '—';
+            const duration = formatDuration(entry, exit);
+
+            return `
+              <tr>
+                <td>
+                  <div class="name-cell">
+                    <span class="avatar">${r.name ? r.name[0] : '?'}</span>
+                    ${r.name || 'Unknown'}
+                  </div>
+                </td>
+                <td>${regSuffix}</td>
+                <td>${session}</td>
+                <td>${date}</td>
+                <td><span class="time-chip">${entry.includes(' ') ? entry.split(' ')[1] : entry}</span></td>
+                <td><span class="time-chip">${exit.includes(' ') ? exit.split(' ')[1] : exit}</span></td>
+                <td><strong>${duration}</strong></td>
+              </tr>
+            `;
+          }).join('');
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function exportCSV() {
+        const records = await getAllAttendance();
+        if (records.length === 0) return;
+        
+        let csv = 'Name,Registration No,Session,Date,Entry Time,Exit Time,Duration\n';
+        records.forEach(r => {
+          const entry = r.entry_time || r.timestamp || '';
+          const exit = r.exit_time || r.timestamp || '';
+          const date = r.date || (r.timestamp ? r.timestamp.split(',')[0].split(' ')[0] : '');
+          const duration = formatDuration(entry, exit);
+          csv += `"${r.name}","${r.reg_no || ''}","${r.session || ''}","${date}","${entry}","${exit}","${duration}"\n`;
+        });
+        
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.setAttribute('hidden', '');
+        a.setAttribute('href', url);
+        a.setAttribute('download', 'attendance.csv');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      async function clearAll() {
+        if (!confirm('Are you sure you want to clear all attendance records?')) return;
+        await clearAllAttendance();
+        loadAttendance();
+      }
+
+      loadAttendance();
+    </script>
+  </div>
+</body>
+</html>

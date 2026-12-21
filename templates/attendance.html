@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FaceAttend — Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --surface: rgba(255, 255, 255, 0.45);
+      --surface2: rgba(255, 255, 255, 0.3);
+      --border: rgba(255, 255, 255, 0.45);
+      --border2: rgba(255, 255, 255, 0.3);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --green: #10b981;
+    }
+    :root[data-theme="dark"] {
+      --bg: radial-gradient(circle at top left, #1a103c 0%, #030303 60%, #0c1a24 100%);
+      --surface: rgba(17, 17, 24, 0.45);
+      --surface2: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.08);
+      --border2: rgba(255, 255, 255, 0.05);
+      --text: #f0f0f8;
+      --muted: #8b8ba0;
+      --accent2: #a78bfa;
+      --green: #34d399;
+    }
+
+    html { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; background-attachment: fixed; }
+    body { min-height: 100vh; padding: 24px; background: var(--bg); background-attachment: fixed; position: relative; overflow-x: hidden; }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(124,108,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,108,248,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* glow orbs */
+    .orb {
+      position: absolute;
+      width: 500px; height: 500px;
+      top: -150px; left: 80%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(124,108,248,0.12) 0%, rgba(167,139,250,0.05) 40%, transparent 70%);
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(40px);
+    }
+    .orb-2 {
+      position: absolute;
+      width: 350px; height: 350px;
+      bottom: -50px; left: -50px;
+      background: radial-gradient(circle, rgba(52,211,153,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(30px);
+    }
+
+    .layout { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+    .topnav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px; padding: 0 4px;
+    }
+    .brand { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent2); }
+    .nav-links { display: flex; gap: 6px; }
+    .nav-link {
+      padding: 7px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 500;
+      text-decoration: none; color: var(--muted); border: 1px solid transparent; transition: all 0.2s;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .nav-link:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+    .nav-link.active { color: var(--text); background: var(--surface2); border-color: var(--border2); }
+    .theme-toggle {
+      padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      font-family: inherit; background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border2); cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .theme-toggle:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .header-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 28px; gap: 16px; flex-wrap: wrap;
+    }
+    h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; }
+    .page-desc { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    .export-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 12px; font-size: 0.85rem;
+      font-weight: 600; background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border2); text-decoration: none;
+      transition: all 0.2s; white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .export-btn:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.5);
+    }
+    :root[data-theme="dark"] .export-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Stats row */
+    .stats { display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1; min-width: 120px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+    .stat-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.04em; color: var(--text); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface2); }
+    th {
+      padding: 14px 20px; text-align: left;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    td { padding: 14px 20px; font-size: 0.88rem; border-top: 1px solid var(--border); }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.25); }
+    :root[data-theme="dark"] tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+    .avatar {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(124,108,248,0.15); color: var(--accent2);
+      font-size: 0.75rem; font-weight: 700; margin-right: 10px;
+      text-transform: uppercase; flex-shrink: 0;
+      border: 1px solid rgba(124,108,248,0.2);
+    }
+    .name-cell { display: flex; align-items: center; }
+
+    .time-chip {
+      display: inline-flex; align-items: center;
+      background: var(--surface2); border: 1px solid var(--border2);
+      color: var(--muted); font-size: 0.8rem;
+      padding: 3px 10px; border-radius: 999px;
+    }
+
+    .empty-state {
+      text-align: center; padding: 60px 24px;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+  </style>
+  <link rel="stylesheet" href="/static/glass-theme.css?v=6">
+  <script src="/static/theme.js?v=6" defer></script>
+</head>
+<body>
+  <div class="orb"></div>
+  <div class="orb-2"></div>
+  <div class="layout">
+    <nav class="topnav">
+      <a class="brand" href="/menu">Face<span>Attend</span></a>
+      <div class="nav-links">
+        <a class="nav-link" href="/register">Register</a>
+        <a class="nav-link" href="/recognize">Recognize</a>
+        <a class="nav-link active" href="/attendance">Attendance</a>
+        <button class="theme-toggle" type="button" data-theme-toggle><span class="toggle-option toggle-white">White</span><span class="toggle-option toggle-black">Black</span></button>
+      </div>
+    </nav>
+
+    <div class="header-row">
+      <div>
+        <h2>Attendance Records</h2>
+        <p class="page-desc">All recognition events showing daily entry and exit times.</p>
+      </div>
+      <a class="export-btn" href="/export_csv">⬇ Export CSV</a>
+    </div>
+
+    {% if records %}
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Records</div>
+        <div class="stat-value">{{ records | length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">People Present</div>
+        <div class="stat-value">{{ records | map(attribute=0) | unique | list | length }}</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Person</th>
+            <th>Reg No</th>
+            <th>Session</th>
+            <th>Date</th>
+            <th>Entry Time</th>
+            <th>Exit Time</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, reg_no, session, date_val, entry_time, exit_time, duration in records %}
+          <tr>
+            <td>
+              <div class="name-cell">
+                <span class="avatar">{{ name[0] }}</span>
+                {{ name }}
+              </div>
+            </td>
+            <td><span class="time-chip">{{ reg_no[-4:] if reg_no|length >= 4 else (reg_no or '—') }}</span></td>
+            <td><span class="time-chip" style="border-color:var(--border); font-weight:500;">{{ session or '—' }}</span></td>
+            <td><span class="time-chip" style="border-color:var(--border2);">{{ date_val }}</span></td>
+            <td><span class="time-chip" style="color:var(--green); border-color:rgba(52,211,153,0.3); background:rgba(52,211,153,0.03);">{{ entry_time.split(' ')[1] if ' ' in entry_time else entry_time }}</span></td>
+            <td>
+              <span class="time-chip" style="color:var(--accent2); border-color:rgba(167,139,250,0.3); background:rgba(167,139,250,0.03);">
+                {% if exit_time and exit_time != entry_time %}
+                  {{ exit_time.split(' ')[1] if ' ' in exit_time else exit_time }}
+                {% else %}
+                  —
+                {% endif %}
+              </span>
+            </td>
+            <td>
+              <span class="time-chip" style="font-weight:600; color:var(--text); border-color:var(--accent); background:rgba(99,102,241,0.05);">
+                {{ duration }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% else %}
+    <div class="table-wrap">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        No attendance records yet.<br>Go to <a href="/recognize" style="color:var(--accent2);text-decoration:none;">Recognize</a> to start marking attendance.
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

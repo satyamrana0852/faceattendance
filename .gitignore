@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Node / Mobile App
+mobile_app/node_modules/
+mobile_app/android/.gradle/
+mobile_app/android/build/
+mobile_app/android/app/build/
+mobile_app/android/local.properties
+mobile_app/android/.idea/
+
+# Runtime Data & Personal Samples
+data/attendance.db
+data/attendance_export.csv
+data/*.log
+data/models/
+samples/
+
+# Build Artifacts, Installers & Temp Files
+*.apk
+*.msi
+~$*
+scratch/
+.vscode/
+theme-check*.png

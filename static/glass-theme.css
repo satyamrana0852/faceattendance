@@ -1,0 +1,221 @@
+:root {
+  --bg: #eef1f5;
+  --sur: rgba(255, 255, 255, 0.88);
+  --sur2: rgba(255, 255, 255, 0.8);
+  --sur3: rgba(226, 232, 240, 0.94);
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface2: rgba(255, 255, 255, 0.8);
+  --surface3: rgba(226, 232, 240, 0.94);
+  --bd: rgba(100, 116, 139, 0.42);
+  --bd2: rgba(100, 116, 139, 0.58);
+  --border: rgba(100, 116, 139, 0.42);
+  --border2: rgba(100, 116, 139, 0.58);
+  --tx: #0f172a;
+  --text: #0f172a;
+  --mu: #334155;
+  --muted: #334155;
+  --ac: #6366f1;
+  --accent: #6366f1;
+  --ac2: #8b5cf6;
+  --accent2: #8b5cf6;
+  --gr: #10b981;
+  --green: #10b981;
+  --re: #f43f5e;
+  --red: #f43f5e;
+  --ye: #f59e0b;
+  --yellow: #f59e0b;
+  --glass-shadow: 0 16px 48px rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="dark"] {
+  --bg: #08090f;
+  --sur: rgba(18, 18, 28, 0.88);
+  --sur2: rgba(31, 31, 44, 0.82);
+  --sur3: rgba(44, 44, 62, 0.94);
+  --surface: rgba(18, 18, 28, 0.88);
+  --surface2: rgba(31, 31, 44, 0.82);
+  --surface3: rgba(44, 44, 62, 0.94);
+  --bd: rgba(255, 255, 255, 0.12);
+  --bd2: rgba(255, 255, 255, 0.2);
+  --border: rgba(255, 255, 255, 0.12);
+  --border2: rgba(255, 255, 255, 0.2);
+  --tx: #f8fafc;
+  --text: #f8fafc;
+  --mu: #b6bdd0;
+  --muted: #b6bdd0;
+  --ac: #6366f1;
+  --accent: #6366f1;
+  --ac2: #a78bfa;
+  --accent2: #a78bfa;
+  --gr: #34d399;
+  --green: #34d399;
+  --re: #f87171;
+  --red: #f87171;
+  --ye: #fbbf24;
+  --yellow: #fbbf24;
+  --glass-shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+}
+
+html,
+body {
+  background: var(--bg) !important;
+}
+
+body {
+  background: #eef1f5 !important;
+}
+
+:root[data-theme="dark"] body {
+  background: #08090f !important;
+}
+
+body::before {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+:root[data-theme="dark"] body::before {
+  background-image:
+    linear-gradient(rgba(124, 108, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 108, 248, 0.06) 1px, transparent 1px) !important;
+}
+
+.orb,
+.orb-2 {
+  display: none !important;
+}
+
+
+.card,
+.panel,
+.stat-card,
+.table-wrap,
+.sample-card,
+.modal,
+.review-card,
+.status-bar,
+.bulk-bar,
+.result-card,
+.quick-register,
+.nav-item,
+.export-btn,
+.search-box,
+input,
+select {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+}
+
+.card,
+.panel,
+.stat-card,
+.table-wrap,
+.sample-card,
+.modal {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+h1,
+h2,
+h3,
+.brand,
+.nav-title,
+.person-name,
+.stat-value,
+.result-name,
+.model-name-tag,
+.review-val,
+.bulk-label,
+th,
+td {
+  color: var(--text) !important;
+}
+
+.subtitle,
+.page-desc,
+.nav-desc,
+.footer-note,
+.panel-title,
+label,
+.field-hint,
+.model-pred,
+.legend-item,
+.time-chip,
+.status-bar,
+.person-count,
+.nav-link {
+  color: var(--muted) !important;
+}
+
+.nav-item,
+.review-card,
+.result-card,
+.status-bar,
+.export-btn,
+.search-box,
+input,
+select,
+.btn-outline,
+.nav-link.active,
+.nav-link:hover,
+thead,
+.time-chip {
+  background: var(--surface2) !important;
+  border-color: var(--border2) !important;
+}
+
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 136px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border2);
+  background: rgba(255,255,255,0.48);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 12px 36px rgba(15,23,42,0.12);
+}
+
+.theme-toggle::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.92);
+  box-shadow: 0 6px 18px rgba(15,23,42,0.16);
+  transition: transform 0.2s ease;
+}
+
+:root[data-theme="dark"] .theme-toggle {
+  background: var(--surface2);
+}
+
+:root[data-theme="dark"] .theme-toggle::before {
+  transform: translateX(100%);
+  background: var(--surface);
+}
+
+.toggle-option {
+  position: relative;
+  z-index: 1;
+  width: 50%;
+  padding: 5px 10px;
+  text-align: center;
+}
+
+:root:not([data-theme="dark"]) .toggle-white,
+:root[data-theme="dark"] .toggle-black {
+  color: var(--text);
+}
